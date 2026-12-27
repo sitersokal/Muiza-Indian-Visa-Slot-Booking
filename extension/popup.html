@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 384px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #fff;
+      padding: 16px 18px;
+      border-bottom: 3px solid #6366f1;
+    }
+    .header h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+    .header p { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .content { padding: 14px 16px; max-height: 600px; overflow-y: auto; }
+    .content::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .content::-webkit-scrollbar-track { background: #f1f5f9; }
+    .section { margin-bottom: 15px; }
+    .section-title {
+      font-size: 10px; font-weight: 700; color: #64748b;
+      text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .section-title::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
+    .input-group { margin-bottom: 9px; }
+    .input-group label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 13px; font-family: inherit; background: #fff; color: #0f172a;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input-group input:focus, .input-group select:focus {
+      outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+    }
+    .input-group input::placeholder { color: #94a3b8; }
+    .btn {
+      width: 100%; padding: 9px 12px; border: none; border-radius: 8px;
+      font-size: 12.5px; font-family: inherit; font-weight: 600; cursor: pointer;
+      transition: all .15s; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: #6366f1; color: #fff; }
+    .btn-primary:hover { background: #4f46e5; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-soft { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .btn-soft:hover { background: #e0e7ff; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+    .badge-run { background: #dcfce7; color: #15803d; }
+    .badge-stop { background: #f1f5f9; color: #64748b; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .dot-g { background: #22c55e; animation: pul 1.5s infinite; }
+    .dot-n { background: #94a3b8; }
+    @keyframes pul { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+    .log-entry { font-size: 11px; padding: 4px 0; border-bottom: 1px solid #f1f5f9; color: #475569; font-family: 'SF Mono', ui-monospace, Menlo, monospace; }
+    .log-entry:last-child { border-bottom: none; }
+    .log-success { color: #059669; }
+    .log-error { color: #dc2626; }
+    .log-warn { color: #d97706; }
+    .logs-container { max-height: 110px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .toggle-row span { font-size: 12px; color: #334155; }
+    .toggle { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #cbd5e1; border-radius: 21px; transition: .2s;
+    }
+    .toggle-slider:before {
+      position: absolute; content: ""; height: 15px; width: 15px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%;
+      transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+    .toggle input:checked + .toggle-slider { background: #6366f1; }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(17px); }
+    .file-row { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+    .file-row .file-label { font-size: 11px; font-weight: 600; color: #475569; min-width: 58px; }
+    .file-row .btn { flex: 1; padding: 7px; font-size: 11.5px; }
+    .file-status { font-size: 10.5px; color: #059669; max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .hint { font-size: 11px; color: #94a3b8; margin-top: 6px; line-height: 1.45; }
+    .profile-tabs { display: flex; gap: 5px; margin-bottom: 9px; }
+    .profile-tab {
+      flex: 1; padding: 7px 4px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #fff; color: #475569; font-family: inherit; font-size: 11px;
+      font-weight: 600; cursor: pointer; text-align: center; transition: all .15s;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .profile-tab.active { background: #6366f1; color: #fff; border-color: #6366f1; box-shadow: 0 2px 8px rgba(99,102,241,.3); }
+    .ready { display: flex; gap: 10px; margin-top: 7px; }
+    .ready span { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+    .ready .ok { background: #dcfce7; color: #15803d; }
+    .ready .no { background: #fee2e2; color: #b91c1c; }
+    .divider { border-top: 1px solid #e2e8f0; margin: 13px 0; }
+    details.help { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0; overflow: hidden; }
+    details.help summary {
+      cursor: pointer; padding: 10px 12px; font-size: 12px; font-weight: 700;
+      color: #4338ca; background: #eef2ff; list-style: none; user-select: none;
+    }
+    details.help summary::-webkit-details-marker { display: none; }
+    details.help summary::before { content: "📖 "; }
+    details.help .help-body { padding: 10px 12px; font-size: 11.5px; color: #475569; line-height: 1.55; }
+    details.help .help-body h4 { font-size: 11px; color: #0f172a; margin: 9px 0 3px; text-transform: uppercase; letter-spacing: .5px; }
+    details.help .help-body h4:first-child { margin-top: 0; }
+    details.help .help-body code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; color: #4338ca; }
+    details.help .help-body ul { padding-left: 16px; }
+    details.help .help-body li { margin-bottom: 2px; }
+    .danger-note { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 8px 10px; font-size: 11px; color: #9a3412; margin-top: 8px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Madness Black Muiza</h1>
+    <p>v4.0.0 &middot; Competition-Grade Slot Hunter</p>
+  </div>
+  <div class="content">
+    <div class="section">
+      <div class="section-title">Status</div>
+      <div id="statusBadge" class="badge badge-stop">
+        <span class="dot dot-n"></span>
+        <span id="statusText">Stopped</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Applicant Profiles</div>
+      <div class="profile-tabs">
+        <button class="profile-tab active" data-profile="1" id="ptab1">Profile 1</button>
+        <button class="profile-tab" data-profile="2" id="ptab2">Profile 2</button>
+        <button class="profile-tab" data-profile="3" id="ptab3">Profile 3</button>
+      </div>
+      <div class="input-group">
+        <label>Profile Name (custom, e.g. "Rahim Family")</label>
+        <input type="text" id="profileNameInput" placeholder="Profile 1" maxlength="24">
+      </div>
+      <div class="input-group">
+        <label>Email / Mobile</label>
+        <input type="text" id="emailInput" placeholder="your@email.com">
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="passwordInput" placeholder="Password">
+      </div>
+      <button class="btn btn-primary" id="saveCredsBtn">Save Profile (Name + Login)</button>
+      <div class="ready">
+        <span id="readyCreds" class="no">✗ Login not saved</span>
+        <span id="readyFiles" class="no">✗ 0/4 files</span>
+      </div>
+      <p class="hint">Each profile is a folder: it holds its OWN login + its OWN 4 webfiles. Switch tab → different applicant.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title">Webfiles of This Profile</div>
+      <div class="file-row">
+        <span class="file-label">Primary:</span>
+        <button class="btn btn-soft" id="uploadBtn0">Choose</button>
+        <span class="file-status" id="fileStatus0"></span>
+      </div>
+      <div class="file-row">
+        <span class="file-label">File 2:</span>
+        <button class="btn btn-soft" id="uploadBtn1">Choose</button>
+        <span class="file-status" id="fileStatus1"></span>
+      </div>
+      <div class="file-row">
+        <span class="file-label">File 3:</span>
+        <button class="btn btn-soft" id="uploadBtn2">Choose</button>
+        <span class="file-status" id="fileStatus2"></span>
+      </div>
+      <div class="file-row">
+        <span class="file-label">File 4:</span>
+        <button class="btn btn-soft" id="uploadBtn3">Choose</button>
+        <span class="file-status" id="fileStatus3"></span>
+      </div>
+      <input type="file" id="fileInput0" style="display:none;">
+      <input type="file" id="fileInput1" style="display:none;">
+      <input type="file" id="fileInput2" style="display:none;">
+      <input type="file" id="fileInput3" style="display:none;">
+      <p class="hint">Files are saved inside the active profile folder. Switch profile before choosing files for another applicant.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title">Settings</div>
+      <div class="input-group">
+        <label>Booking Speed</label>
+        <select id="speedModeSelect">
+          <option value="safe">Safe — stable, slower</option>
+          <option value="fast" selected>Fast — balanced</option>
+          <option value="madness">Madness — fastest</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Upload Delay (Cloudflare safety)</label>
+        <select id="uploadDelaySelect">
+          <option value="3000">3 sec — safest</option>
+          <option value="2000" selected>2 sec — balanced</option>
+          <option value="1000">1 sec — fastest</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Preferred / Fixed Date (1-31, optional)</label>
+        <input type="number" id="preferredDateInput" min="1" max="31" placeholder="e.g. 15 — tried first every cycle">
+      </div>
+      <div class="toggle-row"><span>Auto-advance (Save/Continue/Confirm)</span><label class="toggle"><input type="checkbox" id="autoAdvanceToggle" checked><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><span>Auto-close popups (advisory/modals)</span><label class="toggle"><input type="checkbox" id="autoPopupToggle" checked><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><span>Auto-proceed to payment after booking</span><label class="toggle"><input type="checkbox" id="autoPayToggle" checked><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><span>Auto-fill login when page opens</span><label class="toggle"><input type="checkbox" id="autoFillToggle"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><span>Sound + notification on success</span><label class="toggle"><input type="checkbox" id="soundToggle" checked><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><span>Month sweep (auto next month)</span><label class="toggle"><input type="checkbox" id="monthSweepToggle"><span class="toggle-slider"></span></label></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Payment (Auto)</div>
+      <div class="input-group">
+        <label>Fixed Payment Method</label>
+        <select id="payMethodSelect">
+          <option value="auto">Auto — first available</option>
+          <option value="bkash">bKash</option>
+          <option value="nagad">Nagad</option>
+          <option value="banglaqr">Bangla QR</option>
+          <option value="rocket">Rocket</option>
+          <option value="card">Card (Visa/Master)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Payment Account Number (optional)</label>
+        <input type="text" id="payAccountInput" placeholder="01XXXXXXXXX" maxlength="20">
+      </div>
+      <div class="input-group">
+        <label>Payment PIN (optional — local only)</label>
+        <input type="password" id="payPinInput" placeholder="Leave empty to type manually">
+      </div>
+      <p class="hint">Auto flow: scans every payment page → selects your fixed method → fills account/PIN → clicks Pay. <b>OTP always comes to your phone — you type it; everything else continues automatically.</b> PIN/OTP are never sent anywhere (local storage only).</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title">Control</div>
+      <button class="btn btn-soft" id="openIvacBtn" style="margin-bottom:8px;">🔗 Open IVAC &amp; Auto Login</button>
+      <button class="btn btn-success" id="startBtn">▶ Start Full Journey</button>
+      <button class="btn btn-danger" id="stopBtn" style="margin-top:8px; display:none;">■ Stop Automation</button>
+      <div class="danger-note">⚠ Works only on <b>appointment.ivacbd.com</b> tabs. If Chrome shows "connection" error, open the IVAC site first, then press the button again.</div>
+    </div>
+
+    <div class="section">
+      <details class="help">
+        <summary>Guide — what does each option do? (click)</summary>
+        <div class="help-body">
+          <h4>Start here (first time)</h4>
+          <ul>
+            <li>1. Open <b>Profile tab</b> → type profile name → save email/password.</li>
+            <li>2. Choose <b>4 webfiles</b> for this profile (Primary first).</li>
+            <li>3. Click <code>Open IVAC &amp; Auto Login</code> → sign-in page opens, id/pass fills itself.</li>
+            <li>4. Enter OTP manually if IVAC asks.</li>
+            <li>5. Click <code>Start Full Journey</code> → whole flow runs to payment.</li>
+          </ul>
+          <h4>Buttons — when to use</h4>
+          <ul>
+            <li><b>Open IVAC &amp; Auto Login</b> — start of every session; opens + logs in.</li>
+            <li><b>Start Full Journey</b> — full auto: login → popups → appointment → date → upload → payment.</li>
+            <li><b>Stop</b> — halts everything immediately.</li>
+            <li><b>Hunt Dates (Loop)</b> — on calendar page: tries EVERY available date repeatedly until one books (no page reload).</li>
+            <li><b>Auto Fill Login</b> — fills id/pass on current login page only.</li>
+            <li><b>Close Popups</b> — closes advisory/modals manually.</li>
+            <li><b>Take Appointment</b> — clicks the welcome-page "Take Your Appointment".</li>
+            <li><b>Upload All Files</b> — uploads this profile's 4 files one-by-one (Cloudflare-safe delay).</li>
+            <li><b>Manual Upload File 1-4</b> — use when auto upload fails; attaches ONE file so you can check.</li>
+            <li><b>Proceed to Payment</b> — clicks Next/Payment after a slot is held.</li>
+          </ul>
+          <h4>Settings — when to change</h4>
+          <ul>
+            <li><b>Speed:</b> Madness for hunting, Fast default, Safe if site feels jumpy.</li>
+            <li><b>Upload Delay:</b> raise to 3s if Cloudflare blocks; lower to 1s if clean.</li>
+            <li><b>Preferred Date:</b> fixed date you want — tried FIRST every cycle.</li>
+            <li><b>Auto-advance:</b> auto-clicks Save/Continue/Confirm prompts → next page.</li>
+            <li><b>Auto-close popups:</b> advisory modals close themselves.</li>
+            <li><b>Month sweep:</b> no dates this month → jumps to next month.</li>
+          </ul>
+          <h4>Profiles</h4>
+          <ul>
+            <li>3 profile = 3 applicant folders. Each has its own login + own 4 files.</li>
+            <li>Always switch tab BEFORE saving credentials/files.</li>
+            <li>Readiness badges show if login &amp; files are saved.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Recent Logs</div>
+      <div class="logs-container" id="logsContainer">
+        <div class="log-entry">No logs yet</div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

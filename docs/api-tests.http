@@ -1,0 +1,85 @@
+### Madness Black Muiza — API tests
+### Import into VS Code REST Client or Postman (as raw requests).
+### Set variables: base = http://localhost:3000 , token = <DASHBOARD_TOKEN>
+
+### 1. Auth status (public)
+GET {{base}}/api/auth/status
+
+### 2. Login (cookie session)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"token":"{{token}}"}
+
+### 3. Auth probe with bearer (expect 200)
+GET {{base}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Unauthenticated credentials (expect 401 when auth configured)
+GET {{base}}/api/credentials
+
+### 5. Credentials with bearer (expect id+email ONLY — no password field)
+GET {{base}}/api/credentials
+Authorization: Bearer {{token}}
+
+### 6. Save credentials (encrypted at rest)
+POST {{base}}/api/credentials
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"email":"user@example.com","password":"S3cret-Pass!"}
+
+### 7. Upload webfile (path-safe, stored under data/uploads)
+POST {{base}}/api/webfile
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----ivac
+
+------ivac
+Content-Disposition: form-data; name="file"; filename="webfile.pdf"
+Content-Type: application/pdf
+
+%PDF-1.4 test
+------ivac--
+
+### 8. Download webfile (auth required)
+GET {{base}}/api/webfile/download?id=1
+Authorization: Bearer {{token}}
+
+### 9. Journey state — legal transition (expect 200 + snapshot)
+PUT {{base}}/api/journey
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"profileId":"p1","to":"LOGIN_REQUIRED"}
+
+### 10. Journey state — illegal transition (expect 409 illegal_transition)
+PUT {{base}}/api/journey
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"profileId":"p1","to":"BOOKED"}
+
+### 11. Server automation start — flag off (expect 409 server_automation_disabled)
+POST {{base}}/api/automation/start
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"credentialId":1,"webfileId":1}
+
+### 12. Automation status
+GET {{base}}/api/automation/status
+Authorization: Bearer {{token}}
+
+### 13. Redacted logs
+GET {{base}}/api/automation/logs
+Authorization: Bearer {{token}}
+
+### 14. Settings (clamped inputs)
+POST {{base}}/api/automation/settings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"retryInterval":9999,"maxRetries":-5,"autoProceedToPayment":true}
+
+### 15. Logout (clears cookie)
+POST {{base}}/api/auth/logout

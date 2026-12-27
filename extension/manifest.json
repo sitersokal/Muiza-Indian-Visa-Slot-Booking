@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Madness Black Muiza",
+  "version": "4.0.0",
+  "description": "Full journey + auto payment: multi-profile, Cloudflare wait, payment method auto-select, OTP-assist for Indian visa",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://appointment.ivacbd.com/*",
+    "https://payment.ivacbd.com/*",
+    "https://*.ivacbd.com/*",
+    "https://*.sslcommerz.com/*",
+    "https://*.bkash.com/*",
+    "https://*.nagad.com.bd/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://appointment.ivacbd.com/*",
+        "https://payment.ivacbd.com/*",
+        "https://*.ivacbd.com/*",
+        "https://*.sslcommerz.com/*",
+        "https://*.bkash.com/*",
+        "https://*.nagad.com.bd/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["otp.js", "engine.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Madness Black Muiza"
+  }
+}
